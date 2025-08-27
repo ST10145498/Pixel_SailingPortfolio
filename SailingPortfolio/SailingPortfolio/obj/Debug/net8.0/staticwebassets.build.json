@@ -1,0 +1,39 @@
+{
+  "Version": 1,
+  "Hash": "8bizzzWa4M8Ed7mRNg+jOB9X/Qz4VYmbhaN8zXHmjYM=",
+  "Source": "SailingPortfolio",
+  "BasePath": "_content/SailingPortfolio",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [
+    {
+      "Name": "SailingPortfolio\\wwwroot",
+      "Source": "SailingPortfolio",
+      "ContentRoot": "C:\\Users\\USER\\SailingPortfolio\\SailingPortfolio\\wwwroot\\",
+      "BasePath": "_content/SailingPortfolio",
+      "Pattern": "**"
+    }
+  ],
+  "Assets": [
+    {
+      "Identity": "C:\\Users\\USER\\SailingPortfolio\\SailingPortfolio\\wwwroot\\index.html",
+      "SourceId": "SailingPortfolio",
+      "SourceType": "Discovered",
+      "ContentRoot": "C:\\Users\\USER\\SailingPortfolio\\SailingPortfolio\\wwwroot\\",
+      "BasePath": "_content/SailingPortfolio",
+      "RelativePath": "index.html",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\index.html"
+    }
+  ]
+}

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sailing Through My Story — Interactive Portfolio</title>
+  <style>
+    :root{
+      --ink:#0f1020; --panelBorder:#2a2f4b; --accent:#8ff7a7;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:var(--ink);color:#e9f3ff;font-family:system-ui,Segoe UI,Roboto,Inter,Arial}
+    #app{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto}
+    header,footer{padding:10px 14px;background:linear-gradient(180deg,#0b0e1a,transparent);z-index:5;}
+    header{display:flex;gap:10px;align-items:center}
+    header h1{font-size:16px;margin:0;font-weight:700}
+    #viewport{position:relative;overflow:hidden}
+    canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;}
+    .dock{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);min-width:280px;max-width:min(720px,92vw);
+      background:rgba(13,15,26,0.95);border:1px solid var(--panelBorder);border-radius:16px;padding:12px 14px;display:none;z-index:6;backdrop-filter:blur(6px)}
+    .dock.visible{display:block}
+    .dock h2{margin:0 0 6px 0;font-size:18px}
+    .dock p{margin:0 0 8px 0;opacity:.9}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    .btn{border:1px solid var(--panelBorder);background:#141935;color:#eaf6ff;border-radius:12px;padding:8px 12px;font-weight:600;cursor:pointer}
+    .btn.primary{border-color:#2f4cff;background:linear-gradient(180deg,#324eff,#2640d0)}
+    .modal{position:absolute;inset:0;background:#00000080;display:none;align-items:center;justify-content:center;z-index:10}
+    .modal.visible{display:flex}
+    .card{width:min(960px,92vw);max-height:80vh;background:linear-gradient(180deg,#0c1126,#0b0f22);
+      border:1px solid var(--panelBorder);border-radius:20px;box-shadow:0 20px 60px #0009;overflow:hidden}
+    .card header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#0f1530;border-bottom:1px solid var(--panelBorder)}
+    .card header h3{margin:0;font-size:18px}
+    .card .content{padding:16px;overflow:auto;line-height:1.5}
+    .x{cursor:pointer;border:1px solid var(--panelBorder);background:#11162f;border-radius:10px;padding:6px 10px}
+    .hud{position:absolute;right:10px;bottom:10px;display:flex;gap:8px;z-index:7}
+    .pad{width:44px;height:44px;border-radius:12px;border:1px solid var(--panelBorder);background:#0e1331aa;backdrop-filter:blur(6px)}
+    .legend{position:absolute;left:12px;bottom:12px;padding:6px 10px;border:1px solid var(--panelBorder);border-radius:12px;background:#0e1331aa;font-size:12px;z-index:6}
+    .tag{position:absolute;padding:4px 8px;border-radius:10px;border:1px solid var(--panelBorder);background:#0d1333bb;font-size:12px;white-space:nowrap;transform:translate(-50%,-130%);z-index:5}
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div style="padding:6px 10px;border-radius:10px;background:#0f1326;color:#cfe6ff;font-size:12px">⚓ Sailing Portfolio</div>
+      <h1>Sailing Through My Story</h1>
+      <div style="flex:1"></div>
+      <div style="padding:6px 10px;border-radius:10px;background:#0f1326;color:#cfe6ff;font-size:12px" id="speedChip">Speed: 0</div>
+    </header>
+
+    <div id="viewport">
+      <canvas id="c"></canvas>
+
+      <div class="dock" id="dock">
+        <h2 id="dockTitle">Dock</h2>
+        <p id="dockExcerpt">You've arrived. Moor the ship to explore this island.</p>
+        <div class="actions">
+          <button class="btn primary" id="enterBtn">Enter island</button>
+          <button class="btn" id="continueBtn">Keep sailing</button>
+        </div>
+      </div>
+
+      <div class="modal" id="modal">
+        <div class="card">
+          <header>
+            <h3 id="modalTitle">Island</h3>
+            <button class="x" id="closeModal">Close</button>
+          </header>
+          <div class="content" id="modalContent"></div>
+        </div>
+      </div>
+
+      <div class="hud">
+        <button class="pad" id="leftBtn" title="Sail Left">◀</button>
+        <button class="pad" id="rightBtn" title="Sail Right">▶</button>
+      </div>
+
+      <div class="legend">Press <b>A/D</b> or <b>◀▶</b> to sail · <b>Enter</b> to dock</div>
+      <div id="labels"></div>
+    </div>
+
+    <footer style="padding:8px 14px;background:linear-gradient(0deg,#07102a,transparent);font-size:12px">
+      © <span id="year"></span> Your Name · Built with Canvas (no images)
+    </footer>
+  </div>
+
+<script>
+  // ---- Edit this island data to fill with your real content ----
+  const ISLANDS = [
+    { key: 'origin', x: 0, name: 'Origin Story', color:'#ffb86b', flag:'#ffd166',
+      excerpt: 'Where I was born and how I fell in love with building things.',
+      html: `<h4>Origin Story</h4><p>Hi! I’m <b>Your Name</b>, born in <b>Your City</b>. I started tinkering with computers early—building small games and scripting tools. Curiosity led me into software.</p><ul><li>Born: City, Country</li><li>First code: Batch & HTML</li><li>Why tech: I love turning ideas into systems</li></ul>`
+    },
+    { key:'primary', x: 900, name:'Primary School', color:'#a3ffd6', flag:'#b7ffd8',
+      excerpt:'Early projects, school clubs, and my first websites.',
+      html:`<h4>Primary School</h4><p>First school projects and competitions.</p>`
+    },
+    { key:'highschool', x: 1900, name:'High School', color:'#8be9fd', flag:'#c6f2ff',
+      excerpt:'Robotics, math team, hackathons.',
+      html:`<h4>High School</h4><p>Joined robotics, discovered larger-scale projects.</p>`
+    },
+    { key:'university', x: 3000, name:'University', color:'#ffd6e7', flag:'#ff99ad',
+      excerpt:'CS modules, internships, and major projects.',
+      html:`<h4>University</h4><p>Modules I enjoyed and projects I built (web apps, APIs).</p>`
+    },
+    { key:'qualifications', x: 4200, name:'Qualifications', color:'#f1fa8c', flag:'#ffe666',
+      excerpt:'Degrees, certs and awards.',
+      html:`<h4>Qualifications</h4><ul><li>BSc / BCIS (examples)</li><li>Certifications</li></ul>`
+    },
+    { key:'cv', x: 5400, name:'CV / Experience', color:'#c9afff', flag:'#bda7ff',
+      excerpt:'Work history and impact.',
+      html:`<h4>Experience</h4><p>Company A — Role — Achievements.<br/>Company B — Role — Highlights.</p>`
+    },
+    { key:'hobbies', x: 6600, name:'Hobbies', color:'#a7ff83', flag:'#8ff7a7',
+      excerpt:'Open-source, game dev, hiking, photography.',
+      html:`<h4>Hobbies</h4><p>Game development, open-source contributions, outdoors.</p>`
+    },
+    { key:'family', x: 7800, name:'Family & Values', color:'#ffadad', flag:'#ff9999',
+      excerpt:'People and principles that ground me.',
+      html:`<h4>Family & Values</h4><p>Gratitude, service, growth, integrity.</p>`
+    }
+  ];
+
+  // Canvas setup
+  const canvas = document.getElementById('c'); const ctx = canvas.getContext('2d');
+  const labelsHost = document.getElementById('labels'); const dock = document.getElementById('dock');
+  const dockTitle = document.getElementById('dockTitle'); const dockExcerpt = document.getElementById('dockExcerpt');
+  const enterBtn = document.getElementById('enterBtn'); const continueBtn = document.getElementById('continueBtn');
+  const modal = document.getElementById('modal'); const modalTitle = document.getElementById('modalTitle');
+  const modalContent = document.getElementById('modalContent'); const closeModal = document.getElementById('closeModal');
+  const leftBtn = document.getElementById('leftBtn'); const rightBtn = document.getElementById('rightBtn');
+  const speedChip = document.getElementById('speedChip'); document.getElementById('year').textContent = new Date().getFullYear();
+
+  let W=0,H=0,DPR=1;
+  function resize(){ DPR = Math.min(devicePixelRatio||1,2); W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight;
+    canvas.width = W*DPR; canvas.height = H*DPR; ctx.imageSmoothingEnabled=false; ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  addEventListener('resize', resize, {passive:true}); resize();
+
+  // World state
+  const world = { x: -100, vx: 0, targetVx: 0, maxSpeed: 3.2, friction: 0.92 };
+  const keys = {left:false,right:false};
+  addEventListener('keydown', e=>{ if(e.key==='a'||e.key==='ArrowLeft') keys.left=true; if(e.key==='d'||e.key==='ArrowRight') keys.right=true; if(e.key==='Enter') tryDock(); });
+  addEventListener('keyup', e=>{ if(e.key==='a'||e.key==='ArrowLeft') keys.left=false; if(e.key==='d'||e.key==='ArrowRight') keys.right=false; });
+  leftBtn.onpointerdown=()=>keys.left=true; leftBtn.onpointerup=()=>keys.left=false; leftBtn.onpointerleave=()=>keys.left=false;
+  rightBtn.onpointerdown=()=>keys.right=true; rightBtn.onpointerup=()=>keys.right=false; rightBtn.onpointerleave=()=>keys.right=false;
+
+  const rand=(a,b)=>a+Math.random()*(b-a);
+
+  function pxRect(x,y,w,h,color){ ctx.fillStyle=color; ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); }
+  function gradientSky(){ const g = ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#1d2a68'); g.addColorStop(.45,'#21438a'); g.addColorStop(.8,'#16315f'); g.addColorStop(1,'#0c1b3a'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
+
+  const stars = Array.from({length:180},()=>({x:Math.random()*9000,y:rand(0, H*0.5),z:rand(.2,1),a:rand(.4,.9)}));
+  function drawStars(){ for(const s of stars){ let sx = (s.x - world.x*s.z) % 9000; if(sx<0) sx += 9000; pxRect(sx, s.y, 2,2, `rgba(255,255,255,${s.a})`); } }
+
+  function drawMoon(){ const r = 26; const cx = W*0.82; const cy = H*0.18; ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle='#ffe9b3';ctx.fill(); ctx.beginPath();ctx.arc(cx+8,cy-4,r,0,Math.PI*2);ctx.fillStyle='#1d2a68';ctx.fill(); }
+
+  let t=0;
+  function drawSea(){ const seaTop = H*0.62; const g = ctx.createLinearGradient(0,seaTop,0,H); g.addColorStop(0,'#153062'); g.addColorStop(1,'#0b1b3a'); ctx.fillStyle=g; ctx.fillRect(0,seaTop,W,H-seaTop);
+    ctx.globalAlpha=0.9; ctx.fillStyle='#c6f2ff';
+    for(let i=0;i<3;i++){ const amp = 6+i*4, freq=0.012+i*0.004, spd=0.6+i*0.2, y = seaTop + 8 + i*14; ctx.beginPath();
+      for(let x=0;x<=W;x++){ const wx = x + world.x*0.5; const yy = y + Math.sin(wx*freq + t*spd)*amp; if(x===0) ctx.moveTo(x,yy); else ctx.lineTo(x,yy); }
+      ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }
+
+  function drawIsland(baseX, color, flag){
+    const seaTop = H*0.62;
+    const isoX = baseX - world.x;
+    const baseY = seaTop - 10;
+    ctx.fillStyle=color; ctx.beginPath();
+    ctx.moveTo(isoX-90, baseY);
+    ctx.quadraticCurveTo(isoX, baseY-60, isoX+130, baseY);
+    ctx.lineTo(isoX-90, baseY);
+    ctx.fill();
+
+    for(let i=0;i<60;i++) pxRect(isoX-80+i*3, baseY-2+Math.sin((i+baseX)*0.2)*1.5, 2,2, '#ffe6a3');
+    for(let i=0;i<5;i++){ pxRect(isoX+20+i*16, baseY+2, 6, 20+ (i%2?3:-1), '#5a3f2a'); pxRect(isoX+20+i*16, baseY+1, 6, 2,'#784b32'); }
+    pxRect(isoX-5, baseY-48, 2, 48, '#d0d6ef');
+    ctx.fillStyle=flag; ctx.beginPath();
+    ctx.moveTo(isoX-3, baseY-46); ctx.lineTo(isoX+24, baseY-40); ctx.lineTo(isoX-3, baseY-34); ctx.closePath(); ctx.fill();
+
+    let tag = document.getElementById('tag_'+baseX);
+    if(!tag){ tag = document.createElement('div'); tag.className='tag'; tag.id='tag_'+baseX; labelsHost.appendChild(tag); }
+    tag.textContent = islandByX(baseX).name;
+    tag.style.left = (isoX)+'px';
+    tag.style.top = (baseY-60)+'px';
+    tag.style.display = (isoX<-200||isoX>W+200)?'none':'block';
+  }
+
+  function drawShip(){
+    const seaTop = H*0.62; const baseY = seaTop-6 + Math.sin(t*1.4)*2;
+    const sx = W*0.28;
+    pxRect(sx-24, baseY, 72, 10, '#5a3f2a'); pxRect(sx-22, baseY-2, 68, 3, '#784b32');
+    for(let i=0;i<8;i++) pxRect(sx-22+i*9, baseY+10, 5, 4, '#3a2a18');
+    pxRect(sx+10, baseY-60, 4, 60, '#d0d6ef');
+    ctx.fillStyle='#e9f3ff'; ctx.beginPath();
+    ctx.moveTo(sx+12, baseY-58); ctx.lineTo(sx+12, baseY-14);
+    ctx.lineTo(sx+58, baseY-36 + Math.sin(t*0.8)*3); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#ffd166'; ctx.beginPath();
+    ctx.moveTo(sx+12, baseY-60); ctx.lineTo(sx+32, baseY-54); ctx.lineTo(sx+12, baseY-48); ctx.closePath(); ctx.fill();
+  }
+
+  function islandByX(x){ return ISLANDS.find(i=>i.x===x); }
+
+  let currentIsland = null; let canDock=false;
+  function updateDock(){
+    canDock=false; currentIsland=null;
+    const sx = W*0.28;
+    for(const isl of ISLANDS){
+      const isoX = isl.x - world.x;
+      if(Math.abs(isoX - (sx+40)) < 80){ canDock=true; currentIsland=isl; break; }
+    }
+    dock.classList.toggle('visible', canDock);
+    if(canDock){ dockTitle.textContent = currentIsland.name; dockExcerpt.textContent = currentIsland.excerpt; }
+  }
+
+  function tryDock(){ if(currentIsland){ openIsland(currentIsland); } }
+  function openIsland(isl){ modalTitle.textContent = isl.name; modalContent.innerHTML = isl.html; modal.classList.add('visible'); }
+  closeModal.onclick=()=>modal.classList.remove('visible');
+  continueBtn.onclick=()=>dock.classList.remove('visible');
+  enterBtn.onclick=()=>tryDock();
+  modal.addEventListener('click',e=>{ if(e.target===modal) modal.classList.remove('visible'); });
+
+  function step(){
+    requestAnimationFrame(step); t+=0.016;
+    world.targetVx = (keys.right?1:0) - (keys.left?1:0);
+    world.vx = world.vx*world.friction + world.targetVx*(1-world.friction);
+    const speed = Math.max(-world.maxSpeed, Math.min(world.maxSpeed, world.vx*6));
+    world.x += speed;
+    speedChip.textContent = 'Speed: ' + Math.abs(speed).toFixed(1);
+
+    gradientSky();
+    drawStars();
+    drawMoon();
+
+    ctx.globalAlpha=0.25;
+    for(let i=0;i<8;i++){
+      const bx = (i*1200 - world.x*0.3) % 9600; const by = H*0.62 - 40;
+      ctx.fillStyle='#0f224a';
+      ctx.beginPath(); ctx.moveTo(bx-120,by); ctx.quadraticCurveTo(bx+20,by-50,bx+180,by); ctx.lineTo(bx-120,by); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+
+    drawSea();
+    for(const isl of ISLANDS){ drawIsland(isl.x, isl.color, isl.flag); }
+    drawShip();
+    updateDock();
+  }
+  step();
+</script>
+</body>
+</html>
