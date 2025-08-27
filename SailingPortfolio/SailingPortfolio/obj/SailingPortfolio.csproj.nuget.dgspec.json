@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\USER\\SailingPortfolio\\SailingPortfolio\\SailingPortfolio.csproj": {}
+    "C:\\Users\\USER\\Desktop\\Sailing_Porfolio\\Pixel_SailingPortfolio\\SailingPortfolio\\SailingPortfolio\\SailingPortfolio.csproj": {}
   },
   "projects": {
-    "C:\\Users\\USER\\SailingPortfolio\\SailingPortfolio\\SailingPortfolio.csproj": {
+    "C:\\Users\\USER\\Desktop\\Sailing_Porfolio\\Pixel_SailingPortfolio\\SailingPortfolio\\SailingPortfolio\\SailingPortfolio.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\USER\\SailingPortfolio\\SailingPortfolio\\SailingPortfolio.csproj",
+        "projectUniqueName": "C:\\Users\\USER\\Desktop\\Sailing_Porfolio\\Pixel_SailingPortfolio\\SailingPortfolio\\SailingPortfolio\\SailingPortfolio.csproj",
         "projectName": "SailingPortfolio",
-        "projectPath": "C:\\Users\\USER\\SailingPortfolio\\SailingPortfolio\\SailingPortfolio.csproj",
+        "projectPath": "C:\\Users\\USER\\Desktop\\Sailing_Porfolio\\Pixel_SailingPortfolio\\SailingPortfolio\\SailingPortfolio\\SailingPortfolio.csproj",
         "packagesPath": "C:\\Users\\USER\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\USER\\SailingPortfolio\\SailingPortfolio\\obj\\",
+        "outputPath": "C:\\Users\\USER\\Desktop\\Sailing_Porfolio\\Pixel_SailingPortfolio\\SailingPortfolio\\SailingPortfolio\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

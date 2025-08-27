@@ -1,6 +1,6 @@
 {
   "Version": 1,
-  "Hash": "8bizzzWa4M8Ed7mRNg+jOB9X/Qz4VYmbhaN8zXHmjYM=",
+  "Hash": "s/H1D2qctFmoYd5tIuR52150XImlhx4OFeeDBqDzt7M=",
   "Source": "SailingPortfolio",
   "BasePath": "_content/SailingPortfolio",
   "Mode": "Default",
@@ -10,17 +10,17 @@
     {
       "Name": "SailingPortfolio\\wwwroot",
       "Source": "SailingPortfolio",
-      "ContentRoot": "C:\\Users\\USER\\SailingPortfolio\\SailingPortfolio\\wwwroot\\",
+      "ContentRoot": "C:\\Users\\USER\\Desktop\\Sailing_Porfolio\\Pixel_SailingPortfolio\\SailingPortfolio\\SailingPortfolio\\wwwroot\\",
       "BasePath": "_content/SailingPortfolio",
       "Pattern": "**"
     }
   ],
   "Assets": [
     {
-      "Identity": "C:\\Users\\USER\\SailingPortfolio\\SailingPortfolio\\wwwroot\\index.html",
+      "Identity": "C:\\Users\\USER\\Desktop\\Sailing_Porfolio\\Pixel_SailingPortfolio\\SailingPortfolio\\SailingPortfolio\\wwwroot\\index.html",
       "SourceId": "SailingPortfolio",
       "SourceType": "Discovered",
-      "ContentRoot": "C:\\Users\\USER\\SailingPortfolio\\SailingPortfolio\\wwwroot\\",
+      "ContentRoot": "C:\\Users\\USER\\Desktop\\Sailing_Porfolio\\Pixel_SailingPortfolio\\SailingPortfolio\\SailingPortfolio\\wwwroot\\",
       "BasePath": "_content/SailingPortfolio",
       "RelativePath": "index.html",
       "AssetKind": "All",
